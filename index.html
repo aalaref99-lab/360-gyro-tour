@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101418">
+  <title>360° Panorama</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#101418; font-family:Arial,sans-serif; }
+    a-scene { width:100%; height:100%; }
+    #start {
+      position:fixed; z-index:10; inset:0; display:flex; align-items:center; justify-content:center;
+      background:rgba(8,12,16,.78); color:white; text-align:center; padding:24px;
+    }
+    #start button {
+      border:0; border-radius:12px; padding:15px 24px; font-size:17px; font-weight:700;
+      background:#fff; color:#111; cursor:pointer;
+    }
+    #start p { line-height:1.7; max-width:320px; margin:0 auto 18px; }
+    #hint {
+      position:fixed; z-index:5; bottom:18px; left:50%; transform:translateX(-50%);
+      color:white; background:rgba(0,0,0,.45); border-radius:20px; padding:8px 13px;
+      font-size:13px; white-space:nowrap; pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+  <div id="start">
+    <div>
+      <p>حرّك الموبايل لاستكشاف صورة 360°.<br>اضغط للبدء وتفعيل مستشعر الحركة.</p>
+      <button id="go">ابدأ مشاهدة 360°</button>
+    </div>
+  </div>
+
+  <a-scene embedded vr-mode-ui="enabled: false"
+           device-orientation-permission-ui="enabled: true"
+           renderer="antialias: true; colorManagement: true">
+    <a-assets timeout="60000">
+      <img id="panorama" src="panorama.jpg" crossorigin="anonymous">
+    </a-assets>
+    <a-sky src="#panorama" rotation="0 -90 0"></a-sky>
+    <a-camera look-controls="enabled: true; magicWindowTrackingEnabled: true"
+              wasd-controls="enabled: false" position="0 0 0"></a-camera>
+  </a-scene>
+
+  <div id="hint">حرّك الموبايل أو اسحب بإصبعك</div>
+
+  <script>
+    const start = document.getElementById('start');
+    document.getElementById('go').addEventListener('click', async () => {
+      // iOS requires a user gesture to request motion permission.
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' &&
+            typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission !== 'granted') {
+            alert('لم يتم السماح بمستشعر الحركة. يمكنك استخدام السحب بإصبعك.');
+          }
+        }
+      } catch (e) {
+        console.warn('Motion permission:', e);
+      }
+      start.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
